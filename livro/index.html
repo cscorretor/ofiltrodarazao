@@ -370,5 +370,24 @@
 
 </div>
 
+<script>
+/* Rastreio de origem (02/11/2026). O HotLink go.hotmart.com/Q101411078S?utm_source=X&sck=X aterrissa nesta página com os
+   parâmetros; sem este bloco os botões levariam a pay.hotmart.com sem origem e o Dashboard de Origem de Vendas do Hotmart
+   (abas UTM, SCK, SRC; valor de até 30 caracteres, sem underline) não saberia de qual vídeo veio a venda. */
+(function () {
+  try {
+    var entrada = new URLSearchParams(location.search), saida = new URLSearchParams();
+    entrada.forEach(function (valor, chave) {
+      if (valor && /^(sck|src|xcod|hotfeature|utm_[a-z]+)$/i.test(chave)) saida.set(chave, valor);
+    });
+    if (!saida.has('sck') && saida.has('utm_source')) saida.set('sck', saida.get('utm_source'));
+    var sufixo = saida.toString();
+    if (!sufixo) return;
+    document.querySelectorAll('a[href^="https://pay.hotmart.com/"]').forEach(function (a) {
+      a.href += (a.href.indexOf('?') > -1 ? '&' : '?') + sufixo;
+    });
+  } catch (erro) {}
+})();
+</script>
 </body>
 </html>
